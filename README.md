@@ -1,276 +1,161 @@
-# 🖥️ PatrimônioTI
+🖥️ PatrimônioTI
+Sistema web de controle de estoque e patrimônio para o setor de TI
+Cadastre, movimente e acompanhe cada equipamento da empresa em um só lugar. Inspirado no GLPI, com painel em tempo real, controle de acesso por perfil e atualização do sistema pela própria interface.
 
-**Sistema completo de controle de estoque e patrimônio para o setor de TI**
 
-Inspirado no modelo do GLPI, oferece gestão de ativos de TI (monitores, CPUs, notebooks,
-TVs, racks, servidores, impressoras, impressoras térmicas Zebra, smartphones e telefones fixos)
-com sistema de autenticação, controle de acesso por perfis, histórico de movimentações e
-instalação web automatizada.
+📌 Sobre o projeto
+O PatrimônioTI nasceu de uma necessidade real: o setor de TI de uma construtora precisava saber onde está cada equipamento, com quem está e em que estado. Planilhas não davam conta de histórico, permissões e relatórios.
+O sistema resolve isso com cadastro completo de ativos, histórico de movimentações, painel de indicadores e três níveis de acesso. Foi pensado para rodar em rede local, em um servidor Linux simples, e ser atualizado sem precisar de acesso ao terminal.
 
-![Status](https://img.shields.io/badge/status-produção-success)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![MariaDB](https://img.shields.io/badge/MariaDB-11-brown)
 
----
+✨ Funcionalidades
+📦 Patrimônio
+Cadastro de ativos com especificações técnicas dinâmicas por categoria
+Ordenação numérica pelo número do patrimônio (001, 002, 003...), independente do prefixo
+Paginação com 10, 20, 30 ou 50 itens por página
+Filtros por coluna: categoria, marca/modelo, responsável, localização e status, além da busca geral
+Duplicar ativo: copia todos os dados de um equipamento para um novo cadastro, deixando em branco só o que é único (número de patrimônio, série, responsável, nota fiscal e datas)
+Controle de status: Em Estoque, Em Uso, Em Manutenção e Descartado
+Controle de garantia com alerta de vencimento em 90 dias
+🏷️ Categorias personalizadas
+10 categorias padrão prontas (Monitor, CPU, Notebook, TV, Rack, Servidor, Impressora, Zebra, Smartphone e Telefone Fixo)
+O administrador cria, edita, ativa e desativa categorias pela tela
+Ícone escolhido de uma lista com mais de 60 opções, ou digitado manualmente a partir da biblioteca Lucide
+Campos técnicos próprios para cada categoria
+Categorias novas aparecem automaticamente no painel, nos relatórios, nos filtros e no cadastro
+🔄 Movimentações
+Histórico completo de cada ativo em linha do tempo
+6 tipos: Entrada em Estoque, Atribuição, Devolução, Manutenção, Descarte e Transferência
+O status do ativo é atualizado automaticamente a cada movimentação
+Registro de quem realizou cada operação
+📈 Painel e relatórios
+Indicadores em tempo real: total, em estoque, em uso e em manutenção
+Gráficos de ativos por categoria, status e valor investido
+Distribuição por setor em gráfico de rosca com total no centro e legenda
+Ranking de localizações e alerta de garantias vencendo
+🔐 Acesso por perfil
+Perfil
+Visualizar
+Criar / Editar
+Excluir
+Usuários, Categorias e Configuração
+ADMIN
+✅
+✅
+✅
+✅
+TECNICO
+✅
+✅
+❌
+❌
+USUARIO
+✅
+❌
+❌
+❌
 
-## ✨ Funcionalidades
+O usuário padrão só visualiza Painel, Patrimônio, Movimentações e Relatórios. O bloqueio acontece no servidor (middleware e APIs), e não só escondendo botões na tela.
+⚙️ Configuração e atualização (somente ADMIN)
+Uma aba pensada para manter o sistema atualizado sem abrir o terminal:
+Atualizar via GitHub: compara a versão do servidor com o repositório, lista os commits pendentes e aplica a atualização com log ao vivo
+Upload de patch (.zip): envie só os arquivos que mudaram. O sistema valida o zip, aplica os arquivos, recompila e reinicia o serviço sozinho
+Pasta monitorada: copie um .zip para updates/incoming/ e um serviço em segundo plano aplica o patch automaticamente
+Proteção contra zip-slip: pacotes com caminhos suspeitos são recusados
+Os arquivos .env, node_modules, .git e .next nunca são sobrescritos
+Cada patch aplicado fica arquivado em updates/applied/, servindo de auditoria
 
-### 📊 Gestão de Patrimônio
-- Cadastro completo de ativos com campos específicos por categoria
-- 10 categorias pré-configuradas: Monitor, CPU, Notebook, TV, Rack, Servidor,
-  Impressora, Impressora Térmica Zebra, Smartphone, Telefone Fixo
-- Controle de status: Em Estoque, Em Uso, Em Manutenção, Descartado
-- Atribuição a responsáveis e setores
-- Controle de garantia com alertas de vencimento (90 dias)
-- Valor de aquisição e total investido
-- Especificações técnicas dinâmicas por categoria (RAM, CPU, polegadas, etc)
 
-### 🔄 Movimentações
-- Histórico completo de cada ativo (timeline)
-- 6 tipos de movimentação: Entrada em Estoque, Atribuição, Devolução,
-  Manutenção, Descarte, Transferência
-- Atualização automática do status do ativo ao movimentar
-- Registro de quem realizou cada operação
+🛠️ Stack
+Camada
+Tecnologia
+Frontend
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui
+Gráficos
+Recharts
+Backend
+API Routes do Next.js
+Banco de dados
+MariaDB 11 (produção) e SQLite (desenvolvimento)
+ORM
+Prisma 6
+Autenticação
+NextAuth.js v4 com bcrypt e sessões JWT de 8 horas
+Estado
+TanStack Query
+Validação
+Zod
+Execução
+Node.js 20 gerenciado por systemd
 
-### 📈 Dashboard e Relatórios
-- Painel com KPIs em tempo real
-- Gráficos: ativos por categoria, distribuição por status
-- Valor investido por categoria
-- Distribuição por setor e localização
-- Alertas de garantias vencendo
-- Movimentações recentes
 
-### 🔐 Autenticação e Controle de Acesso
-- Login com e-mail e senha (NextAuth.js)
-- 3 perfis de usuário: **ADMIN**, **TECNICO**, **USUARIO**
-- Senhas armazenadas com bcrypt (hash seguro)
-- Sessões JWT com expiração de 8 horas
-- Proteção de rotas e APIs por perfil
 
-### 🚀 Instalação Automatizada
-- **Wizard web** estilo GLPI em `/install`
-- **Script bash** para Linux/macOS (`scripts/install.sh`)
-- **Script PowerShell** para Windows (`scripts/install.ps1`)
-- **Docker Compose** com MariaDB embutido
-- Detecção automática do banco de dados
-- Criação automática das tabelas
-- Criação do admin inicial
+🧱 Arquitetura
+src/
+├── app/
+│   ├── page.tsx                # Shell com menu lateral e navegação por perfil
+│   ├── login/                  # Autenticação
+│   ├── install/                # Assistente de instalação
+│   ├── usuarios/               # Gestão de usuários
+│   ├── categorias/             # Gestão de categorias e ícones
+│   ├── configuracao/           # Atualização via GitHub e patches
+│   └── api/
+│       ├── ativos/             # CRUD e estatísticas
+│       ├── movimentacoes/      # Histórico
+│       ├── categorias/         # CRUD de categorias
+│       ├── users/              # CRUD de usuários
+│       └── config/             # Status, update, upload e logs de patch
+├── components/
+│   ├── patrimonio/             # Lista, formulário, painel, relatórios
+│   └── ui/                     # Componentes shadcn/ui
+├── lib/                        # Auth, Prisma, constantes e hooks
+└── proxy.ts                    # Middleware: autenticação e permissão por perfil
 
----
+scripts/
+├── install.sh                  # Instalação automatizada
+├── update.sh                   # Atualização via git pull
+├── apply-patch.sh              # Aplicação segura de patches .zip
+├── watch-updates.js            # Observador da pasta de atualizações
+└── patrimonioti.service        # Serviço systemd
+Decisões técnicas que valem destacar
+Permissão no servidor: o middleware bloqueia escrita para o perfil USUARIO mesmo que alguém chame a API diretamente.
+Categorias no banco: em vez de uma lista fixa no código, ficam em tabela, o que permite criar novas sem mexer no sistema.
+Ordenação natural: usa só o último grupo de dígitos do número de patrimônio, então NBK-SMS-001 vem antes de NBK-ITBS-002.
+Atualização desacoplada: o patch roda em processo separado, que sobrevive ao reinício do próprio servidor.
 
-## 🛠️ Stack Tecnológica
 
-| Camada | Tecnologia |
-|--------|------------|
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
-| Charts | Recharts |
-| Backend | API Routes do Next.js |
-| Banco de Dados | MariaDB 11 (produção) / SQLite (desenvolvimento) |
-| ORM | Prisma 6 |
-| Auth | NextAuth.js v4 + bcrypt |
-| Estado | TanStack Query (server), Zustand (client) |
-| Runtime | Bun (recomendado) ou Node.js 18+ |
+🔒 Segurança
+Senhas com hash bcrypt
+Sessões JWT com expiração
+Proteção CSRF nativa do NextAuth e cookies HttpOnly
+Validação de entrada com Zod
+Rotas administrativas restritas ao perfil ADMIN
+Validação anti zip-slip nos patches
+Recomendações para produção
+Gere um segredo forte: openssl rand -hex 32
+Nunca versione o arquivo .env
+Use um usuário de banco dedicado, e não o root
+Faça backups regulares do banco
+Use HTTPS com um proxy reverso (Nginx ou Caddy)
 
----
 
-## 📦 Instalação Rápida
+🗺️ Roadmap
+☑ Paginação e filtros por coluna
+☑ Categorias e ícones personalizados
+☑ Duplicar ativo
+☑ Atualização por GitHub e por patch
+☐ Exportação para CSV e Excel
+☐ Importação em massa de ativos
+☐ Geração de etiquetas de patrimônio em PDF
+☐ Notificação por e-mail de garantia vencendo
+☐ Auditoria completa (quem alterou o quê)
+☐ Integração com Active Directory
 
-> 📖 Para métodos detalhados, consulte o **[INSTALL.md](./INSTALL.md)**.
 
-### Opção A: Docker (recomendado)
+👨‍💻 Autor
+Fernando Pereira Fernandes, Desenvolvedor FullStack e Analista de TI.
+GitHub: https://github.com/FernandoPereiraFernandes
 
-```bash
-git clone https://github.com/sua-empresa/patrimonioti.git
-cd patrimonioti
-cp .env.example .env  # edite senhas
-docker compose up -d --build
-# Acesse http://localhost:3000/install
-```
 
-### Opção B: Script Linux
-
-```bash
-git clone https://github.com/sua-empresa/patrimonioti.git
-cd patrimonioti
-chmod +x scripts/install.sh
-./scripts/install.sh
-```
-
-### Opção C: Desenvolvimento local (SQLite)
-
-```bash
-git clone https://github.com/sua-empresa/patrimonioti.git
-cd patrimonioti
-bun install
-cp .env.example .env  # ajuste para SQLite se necessário
-bun run db:push
-bun run prisma/seed.ts  # cria 30 ativos de exemplo + 2 usuários
-bun run dev
-```
-
-**Credenciais de desenvolvimento:**
-- Admin: `admin@patrimonio.ti` / `admin123`
-- Técnico: `roberto.mendes@patrimonio.ti` / `tecnico123`
-
----
-
-## 👤 Perfis de Acesso
-
-| Perfil | Ver | Criar/Editar | Excluir | Gerenciar Usuários |
-|--------|:---:|:---:|:---:|:---:|
-| **ADMIN** | ✅ | ✅ | ✅ | ✅ |
-| **TECNICO** | ✅ | ✅ | ❌ | ❌ |
-| **USUARIO** | ✅ | ❌ | ❌ | ❌ |
-
----
-
-## 📁 Estrutura do Projeto
-
-```
-patrimonioti/
-├── prisma/
-│   ├── schema.prisma              # Schema SQLite (desenvolvimento)
-│   ├── schema.mysql.prisma        # Schema MySQL/MariaDB (produção)
-│   └── seed.ts                    # Dados de exemplo
-├── src/
-│   ├── app/
-│   │   ├── page.tsx               # Dashboard principal
-│   │   ├── login/page.tsx         # Tela de login
-│   │   ├── install/page.tsx       # Instalador web (wizard)
-│   │   ├── usuarios/page.tsx      # Gerenciamento de usuários
-│   │   └── api/
-│   │       ├── auth/[...nextauth] # NextAuth endpoints
-│   │       ├── ativos/            # CRUD de ativos + stats
-│   │       ├── movimentacoes/     # CRUD de movimentações
-│   │       ├── users/             # CRUD de usuários
-│   │       └── install/           # APIs do instalador
-│   ├── components/
-│   │   ├── patrimonio/            # Componentes do domínio
-│   │   └── ui/                    # shadcn/ui components
-│   ├── lib/
-│   │   ├── auth.ts                # Config NextAuth
-│   │   ├── db.ts                  # Prisma Client
-│   │   ├── constants.ts           # Categorias, status, tipos
-│   │   ├── types.ts               # Tipos TypeScript
-│   │   └── queries.ts             # Hooks React Query
-│   └── proxy.ts                   # Middleware de auth (Next.js 16)
-├── scripts/
-│   ├── install.sh                 # Instalador Linux/macOS
-│   ├── install.ps1                # Instalador Windows
-│   └── patrimonioti.service       # Systemd service file
-├── Dockerfile                     # Imagem de produção
-├── docker-compose.yml             # App + MariaDB
-├── .env.example                   # Template de configuração
-├── INSTALL.md                     # Guia de instalação detalhado
-└── README.md                      # Este arquivo
-```
-
----
-
-## 🔄 API Endpoints
-
-### Autenticação
-| Método | Rota | Descrição | Auth |
-|--------|------|-----------|:----:|
-| POST | `/api/auth/callback/credentials` | Login | ❌ |
-| GET | `/api/auth/session` | Sessão atual | ❌ |
-| POST | `/api/auth/signout` | Logout | ✅ |
-
-### Ativos
-| Método | Rota | Descrição | Perfil |
-|--------|------|-----------|:------:|
-| GET | `/api/ativos` | Lista com filtros | Qualquer |
-| GET | `/api/ativos/[id]` | Detalhe com histórico | Qualquer |
-| GET | `/api/ativos/stats` | Estatísticas do dashboard | Qualquer |
-| POST | `/api/ativos` | Cria ativo | ADMIN, TECNICO |
-| PUT | `/api/ativos/[id]` | Atualiza ativo | ADMIN, TECNICO |
-| DELETE | `/api/ativos/[id]` | Exclui ativo | ADMIN |
-
-### Movimentações
-| Method | Route | Description | Perfil |
-|--------|-------|-------------|:------:|
-| GET | `/api/movimentacoes` | Lista com filtros | Qualquer |
-| POST | `/api/movimentacoes` | Registra movimentação | ADMIN, TECNICO |
-
-### Usuários
-| Método | Rota | Descrição | Perfil |
-|--------|------|-----------|:------:|
-| GET | `/api/users` | Lista usuários | ADMIN |
-| POST | `/api/users` | Cria usuário | ADMIN |
-| PUT | `/api/users/[id]` | Atualiza usuário | ADMIN ou self |
-| DELETE | `/api/users/[id]` | Exclui usuário | ADMIN |
-
-### Instalação
-| Método | Rota | Descrição | Auth |
-|--------|------|-----------|:----:|
-| GET | `/api/install/status` | Estado da instalação | ❌ |
-| POST | `/api/install/test-connection` | Testa MariaDB | ❌ |
-| POST | `/api/install/init-db` | Inicializa banco + admin | ❌ |
-| POST | `/api/setup-first-admin` | Cria primeiro admin | ❌ |
-
----
-
-## 📊 Categorias Suportadas
-
-| Categoria | Ícone | Campos específicos |
-|-----------|-------|-------------------|
-| Monitor | 🖥️ | Polegadas, Resolução, Tipo de painel, Conexões |
-| CPU | 💻 | Processador, RAM, Armazenamento, SO |
-| Notebook | 💼 | Processador, RAM, Armazenamento, Tela, SO |
-| TV | 📺 | Polegadas, Resolução, Tipo, Smart TV |
-| Rack | 🗄️ | Tamanho (U), Largura, Ventilação, Capacidade |
-| Servidor | 🗃️ | Processador, RAM, Armazenamento, SO, Função |
-| Impressora | 🖨️ | Tipo, Velocidade (ppm), Duplex, Conectividade |
-| Impressora Zebra | 🏷️ | Modelo, Resolução (dpi), Largura, Conectividade, Uso |
-| Smartphone | 📱 | Armazenamento, RAM, SO, Linha/Operadora |
-| Telefone Fixo | ☎️ | Tipo, Ramal, Linhas, Recursos |
-
----
-
-## 🔒 Segurança
-
-- ✅ Senhas com hash bcrypt (10 rounds)
-- ✅ Sessões JWT com secret de 64 chars
-- ✅ Proteção CSRF nativa do NextAuth
-- ✅ Middleware de proteção em todas as rotas
-- ✅ Validação de input com Zod nas APIs
-- ✅ Isolamento por perfil de usuário
-- ✅ Cookies HttpOnly
-
-**Recomendações para produção:**
-- Use HTTPS (reverse proxy com Nginx/Caddy)
-- Gere `NEXTAUTH_SECRET` forte: `openssl rand -hex 32`
-- Use usuário MariaDB dedicado (não root)
-- Faça backups regulares do banco
-- Mantenha o sistema atualizado
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Exportação para CSV/Excel
-- [ ] Importação em massa de ativos
-- [ ] API REST documentada (Swagger)
-- [ ] App mobile (PWA)
-- [ ] Notificações por e-mail (garantia vencendo)
-- [ ] Integração com Active Directory/LDAP
-- [ ] Auditoria completa (quem alterou o quê)
-- [ ] Geração de etiquetas de patrimônio (PDF)
-
----
-
-## 📄 Licença
-
-MIT License — sinta-se livre para usar, modificar e distribuir.
-
----
-
-## 🙏 Créditos
-
-Desenvolvido para o setor de TI. Inspirado no modelo de instalação do [GLPI](https://glpi-project.org/).
-Componentes UI por [shadcn/ui](https://ui.shadcn.com/). Ícones por [Lucide](https://lucide.dev/).
-
----
-
-**Para instruções completas de instalação, consulte o [INSTALL.md](./INSTALL.md).**
+📄 Licença
+Distribuído sob a licença MIT.
